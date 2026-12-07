@@ -5,6 +5,7 @@ import express, {
   type Response,
   type NextFunction,
 } from "express";
+import cors from "cors"
 import { testConnection } from "./db/testConnection.ts";
 import mountRoutes from "./routes/index.ts";
 
@@ -12,6 +13,9 @@ const app: Express = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(cors({
+	origin: ['http://localhost:5173', 'http://localhost:5173/*'],
+}))
 
 mountRoutes(app);
 
