@@ -1,10 +1,9 @@
 import { useGetCategories } from "./category.query"
 
 export function CategoryDropdown() {
-  
-  const { isPending, isError, data, error} = useGetCategories()
+  const { isPending, isError, data, error } = useGetCategories()
 
-  if(isPending) {
+  if (isPending) {
     return <div>Loading...</div>
   }
 
@@ -12,11 +11,11 @@ export function CategoryDropdown() {
     return <div>Error: {error.message}</div>
   }
 
-  return <ul>
-    {data.map((category) => (
-      <li key={category.id}>{category.name}</li>
-    ))}
-  </ul>
+  return (
+    <ul>
+      {data.map((category) => (
+        <li key={category.id}>{category.name}</li>
+      ))}
+    </ul>
+  )
 }
-
-export default CategoryDropdown
