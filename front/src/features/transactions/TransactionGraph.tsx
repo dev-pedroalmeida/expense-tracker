@@ -14,14 +14,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { QueryError } from "@/components/QueryError"
 
 export function TransactionGraph() {
   const { isPending, isError, data, error } = useGetTransactions()
 
   if (isPending) return <Loading />
 
-  if (isError) return <div>Error: {error.message}</div>
-
+  if (isError) return <QueryError err={error} />
+ 
   const chartConfig = {
     amount: {
       label: "Amount",
@@ -38,14 +39,14 @@ export function TransactionGraph() {
 
   const chartData = data.map((d) => ({
     ...d,
-    fill: `var(--chart-${d.type == "income" ? "1" : "2"})`
+    fill: `var(--chart-${d.type == "income" ? "1" : d.type == "expense" ? "2" : "3"})`
   }))
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col col-span-2">
       <CardHeader className="items-center pb-0">
-        <CardTitle>Pie Chart - Donut with Text</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Your transactions</CardTitle>
+        <CardDescription>December 2026</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
@@ -61,7 +62,7 @@ export function TransactionGraph() {
               data={chartData}
               dataKey={"amount"}
               nameKey={"type"}
-              innerRadius={80}
+              innerRadius={60}
               strokeWidth={3}
             >
               <Label

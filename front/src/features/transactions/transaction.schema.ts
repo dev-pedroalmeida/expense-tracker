@@ -1,7 +1,7 @@
 import * as z from 'zod'
 
 export const transactionSchema = z.object({
-  type: z.enum(["expense", "income"]),
+  type: z.enum(["expense", "income", "saving"]),
   amount: z.int(),
   description: z.string().max(255).optional(),
   date: z.iso.date().optional(),
