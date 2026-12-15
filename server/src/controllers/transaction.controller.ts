@@ -12,10 +12,10 @@ import {
 } from "../functions/formatQueryData.ts";
 
 const getAllTransactions = async (
-  req: Request<{}, {}, transactionDateBody>,
+  req: Request<{ year: string; month: string }, {}, transactionDateBody>,
   res: Response,
 ) => {
-  const { month, year } = validateData(transactionDateSchema, req.body || {});
+  const { year, month } = validateData(transactionDateSchema, req.params || {});
 
   const query = `SELECT * FROM transactions 
   WHERE date >= make_date(${year}, ${month}, 1) 

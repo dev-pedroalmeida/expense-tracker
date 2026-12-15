@@ -9,8 +9,8 @@ export const transactionSchema = z.object({
 })
 
 export const transactionDateSchema = z.object({
-  year: z.int().min(2000).max(2100).default(() => new Date().getFullYear()),
-  month: z.int().min(1).max(12).default(() => new Date().getMonth() + 1),
+  year: z.coerce.number().int().min(2000).max(2100).default(() => new Date().getFullYear()),
+  month: z.coerce.number().int().min(1).max(12).default(() => new Date().getMonth() + 1),
 })
 
 export type transactionDateBody = z.infer<typeof transactionDateSchema>
