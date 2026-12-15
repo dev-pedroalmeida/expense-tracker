@@ -7,3 +7,10 @@ export const transactionSchema = z.object({
   date: z.iso.date().optional(),
   category_id: z.int().optional()
 })
+
+export const transactionDateSchema = z.object({
+  year: z.int().min(2000).max(2100).default(() => new Date().getFullYear()),
+  month: z.int().min(1).max(12).default(() => new Date().getMonth() + 1),
+})
+
+export type transactionDateBody = z.infer<typeof transactionDateSchema>

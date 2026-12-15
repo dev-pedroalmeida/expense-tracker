@@ -1,14 +1,27 @@
 import { type Request, type Response } from "express";
 import { db } from "../db/index.ts";
-import { transactionSchema } from "../schemas/transaction.schema.ts";
+import {
+  transactionDateSchema,
+  transactionSchema,
+  type transactionDateBody,
+} from "../schemas/transaction.schema.ts";
 import { validateData } from "../functions/validateData.ts";
 import {
   formatInsertQueryData,
   formatUpdateQueryData,
 } from "../functions/formatQueryData.ts";
 
-const getAllTransactions = async (req: Request, res: Response) => {
-  const transactions = await db.query("SELECT * FROM transactions ORDER BY id");
+const getAllTransactions = async (
+  req: Request<{}, {}, transactionDateBody>,
+  res: Response,
+) => {
+  const { month, year } = validateData(transactionDateSchema, req.body || {});
+
+  const query = `SELECT * FROM transactions 
+  WHERE date >= make_date(${year}, ${month}, 1) 
+  AND date < (make_date(${year}, ${month}, 1) + INTERVAL '1 month') ORDER BY date`;
+
+  const transactions = await db.query(query);
 
   return res.status(200).json(transactions.rows);
 };
@@ -69,11 +82,16 @@ const deleteTransaction = async (
 
   const result = await db.query(query, [id]);
 
-  if(result.rowCount === 0) {
-    return res.status(404).json({message: "Transaction not found!"})
+  if (result.rowCount === 0) {
+    return res.status(404).json({ message: "Transaction not found!" });
   }
 
   return res.status(200).json({ message: "Transaction deleted successfully!" });
 };
 
-export { getAllTransactions, createTransaction, updateTransaction, deleteTransaction };
+export {
+  getAllTransactions,
+  createTransaction,
+  updateTransaction,
+  deleteTransaction,
+};
