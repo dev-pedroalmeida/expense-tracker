@@ -4,10 +4,10 @@ import { getAllTransactions } from "./transaction.api"
 
 const transactionQueryKey = ["transactions"]
 
-export function useGetTransactions() {
+export function useGetTransactions({year, month}: {year: string, month: string}) {
   const query = useQuery({
-    queryKey: transactionQueryKey,
-    queryFn: getAllTransactions
+    queryKey: [transactionQueryKey, year, month],
+    queryFn: () => getAllTransactions({year, month})
   })
   return query
 }

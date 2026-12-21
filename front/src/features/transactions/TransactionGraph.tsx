@@ -2,125 +2,163 @@ import { Loading } from "@/components/Loading"
 import { useGetTransactions } from "./transaction.query"
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { Label, Pie, PieChart } from "recharts"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { QueryError } from "@/components/QueryError"
+import { useState } from "react"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { formatCurrency } from "@/lib/formatCurrency"
 
 export function TransactionGraph() {
-  const { isPending, isError, data, error } = useGetTransactions()
+  const [year, setYear] = useState(String(new Date().getFullYear()))
+  const [month, setMonth] = useState(String(new Date().getMonth() + 1))
+  const { isPending, isError, data, error } = useGetTransactions({
+    year,
+    month,
+  })
 
   if (isPending) return <Loading />
 
   if (isError) return <QueryError err={error} />
- 
+
   const chartConfig = {
     amount: {
       label: "Amount",
     },
     income: {
       label: "Income",
-      color: "var(--chart-1)",
     },
     expense: {
-      label: "Expense",
-      color: "var(--chart-2)",
+      label: "Expenses",
     },
+    saving: {
+      label: "Savings"
+    }
   } satisfies ChartConfig
 
-  const chartData = data.map((d) => ({
-    ...d,
-    fill: `var(--chart-${d.type == "income" ? "1" : d.type == "expense" ? "2" : "3"})`
-  }))
+  const total = data.reduce(
+    (acc, curr) => {
+      acc[curr.type] += Number(curr.amount)
+      return acc
+    },
+    {
+      income: 0,
+      expense: 0,
+      saving: 0,
+    }
+  )
+
+  const chartData = [
+    {
+      month: "December",
+      income: total.income,
+      expense: total.expense,
+      saving: total.saving,
+    },
+  ]
+
+  const yearList = (function () {
+    const currYear = new Date().getFullYear()
+    const list = []
+
+    for (let i = 2026; i <= currYear; i++) {
+      list.push({ label: String(i), value: String(i) })
+    }
+
+    return list
+  })()
+
+  const monthList = [
+    { label: "January", value: "1" },
+    { label: "February", value: "2" },
+    { label: "March", value: "3" },
+    { label: "April", value: "4" },
+    { label: "May", value: "5" },
+    { label: "June", value: "6" },
+    { label: "July", value: "7" },
+    { label: "August", value: "8" },
+    { label: "September", value: "9" },
+    { label: "October", value: "10" },
+    { label: "November", value: "11" },
+    { label: "December", value: "12" },
+  ]
 
   return (
-    <Card className="flex flex-col col-span-2">
-      <CardHeader className="items-center pb-0">
+    <Card className="col-span-2 flex flex-col">
+      <CardHeader className="flex items-center justify-between pb-0">
         <CardTitle>Your transactions</CardTitle>
-        <CardDescription>December 2026</CardDescription>
+        <div className="flex items-center gap-2">
+          <Select
+            items={yearList}
+            value={year}
+            onValueChange={(value) => setYear(String(value))}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="This year" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {yearList.map((year) => (
+                  <SelectItem key={year.value} value={year.value}>
+                    {year.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select
+            items={monthList}
+            value={month}
+            onValueChange={(value) => setMonth(String(value))}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="This month" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger>
+              <SelectGroup>
+                {monthList.map((month) => (
+                  <SelectItem key={month.value} value={month.value}>
+                    {month.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
           className="mx-auto aspect-square max-h-96"
         >
-          <PieChart>
+          <BarChart data={chartData}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey={"month"} name="amount" tickMargin={10} />
+            <YAxis tickFormatter={(value) => formatCurrency(Number(value))} />
             <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent hideLabel />}
+              content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value))} />}
             />
-            <Pie
-              data={chartData}
-              dataKey={"amount"}
-              nameKey={"type"}
-              innerRadius={60}
-              strokeWidth={3}
-            >
-              <Label
-                content={({ viewBox }) => {
-                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                    return (
-                      <text
-                        x={viewBox.cx}
-                        y={viewBox.cy}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                      >
-                        <tspan
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          className="fill-foreground text-3xl font-bold"
-                        >
-                          1000
-                        </tspan>
-                        <tspan
-                          x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 24}
-                          className="fill-muted-foreground"
-                        >
-                          Income
-                        </tspan>
-                      </text>
-                    )
-                  }
-                }}
-              />
-            </Pie>
-          </PieChart>
+            <ChartLegend content={<ChartLegendContent />} itemSorter={null} />
+            <Bar dataKey={"income"} fill="var(--chart-1)" />
+            <Bar dataKey={"expense"} fill="var(--chart-2)" />
+            <Bar dataKey={"saving"} fill="var(--chart-3)" />
+          </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>
   )
 }
-
-/* 
-const chartData = [
-    {
-      id: 1,
-      type: "income",
-      amount: 1000,
-      description: null,
-      date: "2026-11-17T03:00:00.000Z",
-      category_id: 1,
-      fill: "var(--chart-1)"
-    },
-    {
-      id: 2,
-      type: "expense",
-      amount: 200,
-      description: "Test",
-      date: "2026-10-02T03:00:00.000Z",
-      category_id: 2,
-      fill: "var(--chart-2)"
-    },
-  ]
-*/

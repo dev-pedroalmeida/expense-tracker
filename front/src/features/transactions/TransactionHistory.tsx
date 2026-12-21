@@ -18,9 +18,15 @@ import {
   PiggyBankIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useState } from "react"
 
 export function TransactionHistory() {
-  const { isPending, isError, data, error } = useGetTransactions()
+  const [year] = useState(JSON.stringify(new Date().getFullYear()))
+  const [month] = useState(JSON.stringify(new Date().getMonth() + 1))
+  const { isPending, isError, data, error } = useGetTransactions({
+    year,
+    month,
+  })
 
   if (isPending) return <Loading />
 
@@ -28,17 +34,21 @@ export function TransactionHistory() {
 
   return (
     <div>
-      <h1 className="font-medium text-base mb-4 tracking-tight">Transaction History</h1>
+      <h1 className="mb-4 text-base font-medium tracking-tight">
+        Transaction History
+      </h1>
       <ItemGroup>
         {data.map((d) => (
-          <Item variant={"outline"} className="bg-white">
+          <Item key={d.id} variant={"outline"} className="bg-white">
             <ItemMedia variant={"image"}>
               {d.type == "income" && <BanknoteArrowDownIcon />}
               {d.type == "expense" && <CircleDollarSignIcon />}
               {d.type == "saving" && <PiggyBankIcon />}
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>{d.description || d.category_id || d.type.toUpperCase()}</ItemTitle>
+              <ItemTitle>
+                {d.description || d.category_id || d.type.toUpperCase()}
+              </ItemTitle>
               <ItemDescription>{formatCurrency(d.amount)}</ItemDescription>
             </ItemContent>
             <ItemActions>
