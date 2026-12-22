@@ -45,8 +45,8 @@ export function TransactionGraph() {
       label: "Expenses",
     },
     saving: {
-      label: "Savings"
-    }
+      label: "Savings",
+    },
   } satisfies ChartConfig
 
   const total = data.reduce(
@@ -67,6 +67,9 @@ export function TransactionGraph() {
       income: total.income,
       expense: total.expense,
       saving: total.saving,
+      incomeFormatted: formatCurrency(total.income),
+      expenseFormatted: formatCurrency(total.expense),
+      savingFormatted: formatCurrency(total.saving),
     },
   ]
 
@@ -150,7 +153,7 @@ export function TransactionGraph() {
             <YAxis tickFormatter={(value) => formatCurrency(Number(value))} />
             <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value))} />}
+              content={<ChartTooltipContent />}
             />
             <ChartLegend content={<ChartLegendContent />} itemSorter={null} />
             <Bar dataKey={"income"} fill="var(--chart-1)" />
