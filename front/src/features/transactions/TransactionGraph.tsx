@@ -9,22 +9,18 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { QueryError } from "@/components/QueryError"
-import { useState } from "react"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { formatCurrency } from "@/lib/formatCurrency"
+import { BanknoteArrowDownIcon } from "lucide-react"
+import { SummaryItem } from "./SummaryItem"
 
-export function TransactionGraph() {
-  const [year, setYear] = useState(String(new Date().getFullYear()))
-  const [month, setMonth] = useState(String(new Date().getMonth() + 1))
+export function TransactionGraph({
+  year,
+  month,
+}: {
+  year: string
+  month: string
+}) {
   const { isPending, isError, data, error } = useGetTransactions({
     year,
     month,
@@ -73,95 +69,42 @@ export function TransactionGraph() {
     },
   ]
 
-  const yearList = (function () {
-    const currYear = new Date().getFullYear()
-    const list = []
-
-    for (let i = 2026; i <= currYear; i++) {
-      list.push({ label: String(i), value: String(i) })
-    }
-
-    return list
-  })()
-
-  const monthList = [
-    { label: "January", value: "1" },
-    { label: "February", value: "2" },
-    { label: "March", value: "3" },
-    { label: "April", value: "4" },
-    { label: "May", value: "5" },
-    { label: "June", value: "6" },
-    { label: "July", value: "7" },
-    { label: "August", value: "8" },
-    { label: "September", value: "9" },
-    { label: "October", value: "10" },
-    { label: "November", value: "11" },
-    { label: "December", value: "12" },
-  ]
-
   return (
-    <Card className="col-span-2 flex flex-col">
-      <CardHeader className="flex items-center justify-between pb-0">
-        <CardTitle>Your transactions</CardTitle>
-        <div className="flex items-center gap-2">
-          <Select
-            items={yearList}
-            value={year}
-            onValueChange={(value) => setYear(String(value))}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="This year" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {yearList.map((year) => (
-                  <SelectItem key={year.value} value={year.value}>
-                    {year.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <Select
-            items={monthList}
-            value={month}
-            onValueChange={(value) => setMonth(String(value))}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="This month" />
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger>
-              <SelectGroup>
-                {monthList.map((month) => (
-                  <SelectItem key={month.value} value={month.value}>
-                    {month.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-      </CardHeader>
-      <CardContent className="flex-1 pb-0">
-        <ChartContainer
-          config={chartConfig}
-          className="mx-auto aspect-square max-h-96"
-        >
-          <BarChart data={chartData}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey={"month"} name="amount" tickMargin={10} />
-            <YAxis tickFormatter={(value) => formatCurrency(Number(value))} />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent />}
-            />
-            <ChartLegend content={<ChartLegendContent />} itemSorter={null} />
-            <Bar dataKey={"income"} fill="var(--chart-1)" />
-            <Bar dataKey={"expense"} fill="var(--chart-2)" />
-            <Bar dataKey={"saving"} fill="var(--chart-3)" />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+    <>
+      <ChartContainer
+        config={chartConfig}
+        className="mx-auto aspect-square max-h-88 flex-1"
+      >
+        <BarChart data={chartData}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey={"month"} name="amount" tickMargin={10} />
+          <YAxis tickFormatter={(value) => formatCurrency(Number(value))} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} itemSorter={null} />
+          <Bar dataKey={"income"} fill="var(--chart-1)" />
+          <Bar dataKey={"expense"} fill="var(--chart-3)" />
+          <Bar dataKey={"saving"} fill="var(--chart-5)" />
+        </BarChart>
+      </ChartContainer>
+
+      <div className="flex w-72 flex-col gap-2 h-fit">
+        <h2 className="font-semibold">This month summary</h2>
+        <SummaryItem 
+          title={"Income"}
+          description={chartData[0].incomeFormatted}
+          icon={BanknoteArrowDownIcon}
+        />
+        <SummaryItem 
+          title={"Expenses"}
+          description={chartData[0].expenseFormatted}
+          icon={BanknoteArrowDownIcon}
+        />
+        <SummaryItem 
+          title={"Savings"}
+          description={chartData[0].savingFormatted}
+          icon={BanknoteArrowDownIcon}
+        />
+      </div>
+    </>
   )
 }

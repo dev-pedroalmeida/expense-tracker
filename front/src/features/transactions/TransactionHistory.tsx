@@ -18,11 +18,14 @@ import {
   PiggyBankIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
 
-export function TransactionHistory() {
-  const [year] = useState(JSON.stringify(new Date().getFullYear()))
-  const [month] = useState(JSON.stringify(new Date().getMonth() + 1))
+export function TransactionHistory({
+  year,
+  month,
+}: {
+  year: string
+  month: string
+}) {
   const { isPending, isError, data, error } = useGetTransactions({
     year,
     month,
