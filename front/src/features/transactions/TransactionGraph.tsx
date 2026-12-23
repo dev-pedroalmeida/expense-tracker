@@ -11,7 +11,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { QueryError } from "@/components/QueryError"
 import { formatCurrency } from "@/lib/formatCurrency"
-import { BanknoteArrowDownIcon } from "lucide-react"
+import { BanknoteArrowDownIcon, CircleDollarSignIcon, PiggyBankIcon } from "lucide-react"
 import { SummaryItem } from "./SummaryItem"
 
 export function TransactionGraph({
@@ -97,12 +97,12 @@ export function TransactionGraph({
         <SummaryItem 
           title={"Expenses"}
           description={chartData[0].expenseFormatted}
-          icon={BanknoteArrowDownIcon}
+          icon={CircleDollarSignIcon}
         />
         <SummaryItem 
           title={"Savings"}
           description={chartData[0].savingFormatted}
-          icon={BanknoteArrowDownIcon}
+          icon={PiggyBankIcon}
         />
       </div>
     </>

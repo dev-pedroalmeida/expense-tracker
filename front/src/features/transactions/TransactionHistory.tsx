@@ -18,6 +18,7 @@ import {
   PiggyBankIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 
 export function TransactionHistory({
   year,
@@ -31,19 +32,26 @@ export function TransactionHistory({
     month,
   })
 
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    weekday: undefined,
+    day: "numeric",
+    year: "2-digit",
+    month: "short",
+  }
+
   if (isPending) return <Loading />
 
   if (isError) return <QueryError err={error} />
 
   return (
-    <div>
-      <h1 className="mb-4 text-base font-medium tracking-tight">
-        Transaction History
-      </h1>
+    <Card>
+      <CardHeader>
+        <CardTitle>Transaction History</CardTitle>
+      </CardHeader>
       <ItemGroup>
         {data.map((d) => (
-          <Item key={d.id} variant={"outline"} className="bg-white">
-            <ItemMedia variant={"image"}>
+          <Item key={d.id}>
+            <ItemMedia variant={"image"} className="bg-lime-50">
               {d.type == "income" && <BanknoteArrowDownIcon />}
               {d.type == "expense" && <CircleDollarSignIcon />}
               {d.type == "saving" && <PiggyBankIcon />}
@@ -52,7 +60,13 @@ export function TransactionHistory({
               <ItemTitle>
                 {d.description || d.category_id || d.type.toUpperCase()}
               </ItemTitle>
-              <ItemDescription>{formatCurrency(d.amount)}</ItemDescription>
+              <ItemDescription>
+                {typeof d.date === "string"
+                  ? new Date(d.date).toLocaleDateString(undefined, dateOptions)
+                  : d.date}
+                {" | "}
+                {formatCurrency(d.amount)}
+              </ItemDescription>
             </ItemContent>
             <ItemActions>
               <Button size={"icon-lg"} variant={"default"}>
@@ -62,6 +76,6 @@ export function TransactionHistory({
           </Item>
         ))}
       </ItemGroup>
-    </div>
+    </Card>
   )
 }
