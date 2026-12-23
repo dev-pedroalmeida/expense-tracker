@@ -20,7 +20,7 @@ export function SummaryItem({
 }: SummaryItemProps) {
   return (
     <Item>
-      <ItemMedia variant="image" className="bg-lime-100">
+      <ItemMedia variant="image" className="bg-lime-100  dark:bg-lime-500/60">
         <Icon />
       </ItemMedia>
       <ItemContent className="flex-row justify-between">

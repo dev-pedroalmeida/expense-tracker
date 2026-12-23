@@ -51,7 +51,7 @@ export function TransactionHistory({
       <ItemGroup>
         {data.map((d) => (
           <Item key={d.id}>
-            <ItemMedia variant={"image"} className="bg-lime-50">
+            <ItemMedia variant={"image"} className="bg-lime-100 dark:bg-lime-500/60">
               {d.type == "income" && <BanknoteArrowDownIcon />}
               {d.type == "expense" && <CircleDollarSignIcon />}
               {d.type == "saving" && <PiggyBankIcon />}
